@@ -25,9 +25,6 @@
 # Doom and Quake
 # submitted by Nicolas Patrois
 
-0       string  \xcb\x1dBoom\xe6\xff\x03\x01    Boom or linuxdoom demo
-# some doom lmp files don't match, I've got one beginning with \x6d\x02\x01\x01
-
 24      string  LxD\ 203        Linuxdoom save
 >0      string  x       , name=%s
 >44     string  x       , world=%s
@@ -743,3 +740,72 @@
 >17	string	x				\b, version %s
 !:ext osu
 !:mime application/x-osu-beatmap
+
+# doom demo recordings - common formats
+# Mia McMahill <electricbrass@proton.me>
+# note: vanilla doom demos have no header to match
+
+0 string ODAD Odamex netdemo
+!:mime application/vnd.odamex.netdemo
+!:ext odd
+>4 ubyte x (demo version %d)
+
+1 string \x1dBoom\xe6 Doom demo (Boom format,
+!:ext lmp
+>0 ubyte !203 game version %d,
+>7 ubyte x compatibility %d,
+>8 ubyte x skill %d,
+>9 ubyte x episode %d,
+>10 ubyte x map %d,
+>11 ubyte x deathmatch %d,
+>12 ubyte x player %d)
+
+1 string \x1dMBF\xe6\x0 Doom demo (MBF format,
+!:ext lmp
+>0 ubyte !221 game version %d,
+>7 ubyte x compatibility %d,
+>8 ubyte x skill %d,
+>9 ubyte x episode %d,
+>10 ubyte x map %d,
+>11 ubyte x deathmatch %d,
+>12 ubyte x player %d)
+
+0 string \xdd\x1dMBF\xe6\x0 Doom demo (MBF21 format,
+!:ext lmp
+>7 ubyte x skill %d,
+>8 ubyte x episode %d,
+>9 ubyte x map %d,
+>10 ubyte x deathmatch %d,
+>11 ubyte x player %d)
+
+0 string \xff\x1d\DSDA\xe6 Doom demo (DSDA format,
+!:ext lmp
+>7 ubyte x demo version %d,
+>7 ubyte 3
+>>17 ubyte x UDMF version %d)
+
+0 string \xff\PR+UM\x0 Doom demo (PrBoom+UMAPINFO format,
+!:ext lmp
+>7 ubyte x extension version %d,
+>8 uleshort x %d extensions)
+
+0 string \xffETERN\x0 Doom demo (Eternity Engine format,
+!:ext lmp
+>7 ulelong x version %d,
+>11 ubyte x subversion %d,
+>12 ubyte x compatibility %d,
+>13 ubyte x skill %d,
+>14 ubyte x episode %d,
+>15 ubyte x map %d,
+>16 ubyte x game type %d,
+>17 ubyte x player %d)
+
+0 string \xcb\x1dBoom\xe6 Doom demo (LxDoom format,
+!:ext lmp
+>7 ubyte x compatibility %d,
+>8 ubyte x skill %d,
+>9 ubyte x episode %d,
+>10 ubyte x map %d,
+>11 ubyte x deathmatch %d,
+>12 ubyte x player %d)
+
