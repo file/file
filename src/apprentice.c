@@ -32,7 +32,7 @@
 #include "file.h"
 
 #ifndef	lint
-FILE_RCSID("@(#)$File: apprentice.c,v 1.381 2026/10/13 18:38:06 christos Exp $")
+FILE_RCSID("@(#)$File: apprentice.c,v 1.382 2026/11/29 17:41:24 christos Exp $")
 #endif	/* lint */
 
 #include "magic.h"
@@ -2439,15 +2439,17 @@ parse(struct magic_set *ms, struct magic_entry *me, const char *file,
 		++l;
 		m->flag |= NOSPACE;
 	} else if ((l[0] == '\\') && (l[1] == 'b')) {
-		++l;
-		++l;
+		l += 2;
 		m->flag |= NOSPACE;
 	}
 	for (i = 0; i < sizeof(m->desc) && (m->desc[i++] = *l++) != '\0';)
 		continue;
 	if (m->desc[0] == '\0') {
-		// Tuck in the filename for debugging.
-		strlcpy(m->desc + 1, file, sizeof(m->desc) - 1);
+		// Tuck in the filename for debugging, but skip leading
+		// parts to allow for a reproducible result.
+		const char *base = strrchr(file, '/');
+		strlcpy(m->desc + 1, base ? base + 1 : file,
+		    sizeof(m->desc) - 1);
 	}
 	if (i == sizeof(m->desc)) {
 		m->desc[sizeof(m->desc) - 1] = '\0';
