@@ -27,7 +27,7 @@
 #include "file.h"
 
 #ifndef lint
-FILE_RCSID("@(#)$File: readelf.c,v 1.206 2026/04/24 19:14:02 christos Exp $")
+FILE_RCSID("@(#)$File: readelf.c,v 1.207 2026/11/30 18:31:52 christos Exp $")
 #endif
 
 #ifdef BUILTIN_ELF
@@ -695,8 +695,9 @@ do_os_note(struct magic_set *ms, unsigned char *nbuf, uint32_t type,
 			return -1;
 		memcpy(&desc, &nbuf[doff], sizeof(desc));
 		desc = elf_getu32(swap, desc);
-		if (elf_printf(ms, " %d.%d.%d", desc / 100000,
-		    desc / 10000 % 10, desc % 10000) == -1)
+		/* __DragonFly_version: major * 100000 + minor * 100 + rev. */
+		if (file_printf(ms, " %d.%d.%d", desc / 100000,
+		    (desc / 100) % 100, desc % 100) == -1)
 			return -1;
 		return 1;
 	}
