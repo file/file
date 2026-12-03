@@ -32,7 +32,7 @@
 #include "file.h"
 
 #ifndef	lint
-FILE_RCSID("@(#)$File: apprentice.c,v 1.382 2026/11/29 17:41:24 christos Exp $")
+FILE_RCSID("@(#)$File: apprentice.c,v 1.383 2026/12/03 14:56:06 christos Exp $")
 #endif	/* lint */
 
 #include "magic.h"
@@ -1141,15 +1141,19 @@ apprentice_sort(const void *a, const void *b)
 		int x = memcmp(&mpa, &mpb, sizeof(mpa));
 		if (x == 0) {
 			// Don't warn for DER
-			if (mpa.type == FILE_DER)
-				return 0;
-			file_magwarn1("Duplicate magic entry `%s'",
-			    ma->mp->desc);
+			if (mpa.type != FILE_DER) {
+				file_magwarn1("Duplicate magic entry `%s'",
+				    ma->mp->desc);
 #ifndef COMPILE_ONLY
-			file_mdump(ma->mp);
-			file_mdump(mb->mp);
+				file_mdump(ma->mp);
+				file_mdump(mb->mp);
 #endif
-			return 0;
+			}
+			/*
+			 * Return a stable sorting value, now based on line
+			 * number, because the names are identical.
+			 */
+			return ma->mp->lineno - mb->mp->lineno;
 		}
 		return x > 0 ? -1 : 1;
 	}
