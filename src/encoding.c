@@ -35,7 +35,7 @@
 #include "file.h"
 
 #ifndef	lint
-FILE_RCSID("@(#)$File: encoding.c,v 1.47 2026/10/22 16:10:30 christos Exp $")
+FILE_RCSID("@(#)$File: encoding.c,v 1.48 2026/12/06 13:19:43 christos Exp $")
 #endif	/* lint */
 
 #include "magic.h"
@@ -516,15 +516,22 @@ looks_ucs16(const unsigned char *bf, size_t nbytes, file_unichar_t *ubf,
 				return 0;
 			uc = 0x10000 + 0x400 * (hi - 1) + (uc - 0xdc00);
 			hi = 0;
-		}
+		} else if (UCS16_HISURR(uc)) {
+			/*
+			 * Remember the high surrogate; only the code point
+			 * decoded from the complete pair goes into ubf.
+			 */
+			hi = uc - 0xd800 + 1;
+			continue;
+		} else if (UCS16_LOSURR(uc))
+			return 0;
 		if (NOTTEXT(uc))
 			return 0;
 		ubf[(*ulen)++] = uc;
-		if (UCS16_HISURR(uc))
-			hi = uc - 0xd800 + 1;
-		if (UCS16_LOSURR(uc))
-			return 0;
 	}
+
+	if (hi)		/* the last surrogate pair is truncated */
+		return 0;
 
 	return 1 + bigend;
 }
@@ -565,7 +572,8 @@ looks_ucs32(const unsigned char *bf, size_t nbytes, file_unichar_t *ubf,
 			    | (CAST(file_unichar_t, bf[i + 3]) << 24);
 
 		uc = ubf[*ulen - 1];
-		if (uc == 0xfffe || NOTTEXT(uc))
+		if (uc == 0xfffe || UCS16_HISURR(uc) || UCS16_LOSURR(uc) ||
+		    NOTTEXT(uc))
 			return 0;
 	}
 
