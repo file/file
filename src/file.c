@@ -32,7 +32,7 @@
 #include "file.h"
 
 #ifndef	lint
-FILE_RCSID("@(#)$File: file.c,v 1.225 2026/11/26 14:59:51 christos Exp $")
+FILE_RCSID("@(#)$File: file.c,v 1.226 2026/12/11 23:57:40 christos Exp $")
 #endif	/* lint */
 
 #include "magic.h"
@@ -325,7 +325,7 @@ main(int argc, char *argv[])
 			flags |= MAGIC_DEVICES;
 			break;
 		case 'S':
-#ifdef HAVE_LIBSECCOMP
+#if defined(HAVE_LIBSECCOMP) || defined(HAVE_LINUX_LANDLOCK_H)
 			sandbox = 0;
 #endif
 			break;
