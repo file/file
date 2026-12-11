@@ -114,6 +114,8 @@ keyman-2.result \
 keyman-2.testfile \
 matilde.arm.result \
 matilde.arm.testfile \
+matter-ota.result \
+matter-ota.testfile \
 multiple-A.magic \
 multiple-B.magic \
 multiple.flags \

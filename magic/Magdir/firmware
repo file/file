@@ -1,5 +1,5 @@
 #------------------------------------------------------------------------------
-# $File: firmware,v 1.17 2025/04/06 18:37:40 christos Exp $
+# $File: firmware,v 1.18 2026/12/11 23:50:23 christos Exp $
 # firmware:  file(1) magic for firmware files
 #
 
@@ -410,3 +410,80 @@
 >>>>>>>12	ulelong^1		x		\b, HardFault at 0x%08x
 >>>>>>>44	ulelong^1		x		\b, SVCall at 0x%08x
 >>>>>>>56	ulelong^1		x		\b, PendSV at 0x%08x
+
+# Matter OTA image file
+# From: Y. Belmihoub-Martel <yabelmih@silabs.com>
+# Reference: Section 11.21 of Matter 1.6.1 Core Specification
+# URL: https://csa-iot.org/wp-content/uploads/2026/09/23-27349-012_Matter-1.6.1-Core-Specification.pdf
+0	ulelong		0x1BEEF11E
+# anonymous TLV structure
+>16	ubyte		0x15		Matter OTA image
+!:ext	ota
+>>17	use		matter-ota-tlv
+
+0	name		matter-ota-tlv
+# 1-byte unsigned integer (control 0x24)
+>0	ubyte		0x24
+# vendor ID (tag 0)
+>>1	ubyte		0
+>>>2	ubyte		x		\b, vendor 0x%04x
+# product ID (tag 1)
+>>1	ubyte		1
+>>>2	ubyte		x		\b, product 0x%04x
+# payload size (tag 4)
+>>1	ubyte		4
+>>>2	ubyte		x		\b, payload %u bytes
+# digest type (tag 8)
+>>1	ubyte		8
+>>>2	ubyte		1		\b, digest SHA-256
+>>>2	ubyte		2		\b, digest SHA-256-128
+>>>2	ubyte		3		\b, digest SHA-256-120
+>>>2	ubyte		4		\b, digest SHA-256-96
+>>>2	ubyte		5		\b, digest SHA-256-64
+>>>2	ubyte		6		\b, digest SHA-256-32
+>>>2	ubyte		7		\b, digest SHA-384
+>>>2	ubyte		8		\b, digest SHA-512
+>>>2	ubyte		9		\b, digest SHA3-224
+>>>2	ubyte		10		\b, digest SHA3-256
+>>>2	ubyte		11		\b, digest SHA3-384
+>>>2	ubyte		12		\b, digest SHA3-512
+>>3	use		matter-ota-tlv
+# 2-byte unsigned integer (control 0x25)
+>0	ubyte		0x25
+# vendor ID (tag 0)
+>>1	ubyte		0
+>>>2	uleshort	x		\b, vendor 0x%04x
+# product ID (tag 1)
+>>1	ubyte		1
+>>>2	uleshort	x		\b, product 0x%04x
+# payload size (tag 4)
+>>1	ubyte		4
+>>>2	uleshort	x		\b, payload %u bytes
+>>4	use		matter-ota-tlv
+# 4-byte unsigned integer (control 0x26)
+>0	ubyte		0x26
+# payload size (tag 4)
+>>1	ubyte		4
+>>>2	ulelong		x		\b, payload %u bytes
+>>6	use		matter-ota-tlv
+# 8-byte unsigned integer (control 0x27)
+>0	ubyte		0x27
+# payload size (tag 4)
+>>1	ubyte		4
+>>>2	ulequad		x		\b, payload %llu bytes
+>>10	use		matter-ota-tlv
+# UTF-8 string with 1-byte length (control 0x2C)
+>0	ubyte		0x2C
+# version string (tag 3)
+>>1	ubyte		3
+>>>2	pstring/B	x		\b, version string "%s"
+>>(2.b+3)	use	matter-ota-tlv
+# UTF-8 string with 2-byte length (control 0x2D)
+>0	ubyte		0x2D
+>>(2.s+4)	use	matter-ota-tlv
+# byte string with 1-byte length (control 0x30)
+>0	ubyte		0x30
+>>(2.b+3)	use	matter-ota-tlv
+# byte string with 2-byte length (control 0x31)
+>0	ubyte		0x31
+>>(2.s+4)	use	matter-ota-tlv
