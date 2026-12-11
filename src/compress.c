@@ -1205,12 +1205,12 @@ uncompressbuf(int fd, size_t bytes_max, size_t method, int nofork,
 	if (*newch == NULL)
 		return makeerror(newch, n, "No buffer, %s", strerror(errno));
 
-	if (decompress) {
-		if (nofork) {
-			return makeerror(newch, n,
-			    "Fork is required to uncompress, but disabled");
-		}
+	if (decompress)
 		return (*decompress)(old, newch, bytes_max, n, 1);
+
+	if (nofork) {
+		return makeerror(newch, n,
+		    "Fork is required to uncompress, but disabled");
 	}
 
 	(void)fflush(stdout);
