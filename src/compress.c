@@ -47,7 +47,7 @@ extern pid_t fork(void);
 #endif
 
 #ifndef lint
-FILE_RCSID("@(#)$File: compress.c,v 1.173 2026/10/30 14:28:30 christos Exp $")
+FILE_RCSID("@(#)$File: compress.c,v 1.174 2026/12/11 23:46:09 christos Exp $")
 #endif
 
 #include "magic.h"
@@ -1205,12 +1205,12 @@ uncompressbuf(int fd, size_t bytes_max, size_t method, int nofork,
 	if (*newch == NULL)
 		return makeerror(newch, n, "No buffer, %s", strerror(errno));
 
-	if (decompress) {
-		if (nofork) {
-			return makeerror(newch, n,
-			    "Fork is required to uncompress, but disabled");
-		}
+	if (decompress)
 		return (*decompress)(old, newch, bytes_max, n, 1);
+
+	if (nofork) {
+		return makeerror(newch, n,
+		    "Fork is required to uncompress, but disabled");
 	}
 
 	(void)fflush(stdout);
