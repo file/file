@@ -1,6 +1,6 @@
 
 #------------------------------------------------------------------------------
-# $File: database,v 1.76 2026/07/06 14:44:41 christos Exp $
+# $File: database,v 1.77 2026/12/11 23:56:07 christos Exp $
 # database:  file(1) magic for various databases
 #
 # extracted from header/code files by Graeme Wilford (eep2gw@ee.surrey.ac.uk)
@@ -688,6 +688,14 @@
 !:mime	application/x-msaccess
 4	string	Standard\ ACE\ DB	Microsoft Access Database
 !:mime	application/x-msaccess
+
+# Microsoft Money database (MSISAM engine)
+# Reference: https://github.com/mdbtools/mdbtools/blob/dev/HACKING.md
+# Reference: http://littlegreengecko.com/MSMstuff/money_reverse_engineering.html
+0	string	\000\001\000\000MSISAM\ Database\000	Microsoft Money database
+!:mime	application/x-msmoney
+!:ext	mny
+>0x14	lelong	1	(Jet 4 format)
 
 # From: Joerg Jenderek
 # URL: http://fileformats.archiveteam.org/wiki/Extensible_Storage_Engine

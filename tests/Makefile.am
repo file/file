@@ -116,6 +116,8 @@ matilde.arm.result \
 matilde.arm.testfile \
 matter-ota.result \
 matter-ota.testfile \
+msmoney.result \
+msmoney.testfile \
 multiple-A.magic \
 multiple-B.magic \
 multiple.flags \
