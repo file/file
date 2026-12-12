@@ -2559,6 +2559,11 @@ parse_extra(struct magic_set *ms, struct magic_entry *me, const char *line,
 	struct magic *m = &me->mp[me->cont_count == 0 ? 0 : me->cont_count - 1];
 	char *buf = CAST(char *, CAST(void *, m)) + off;
 
+	if (len == 0) {
+		file_magwarn(ms, "No room for a %s type `%s'", name, line);
+		return -1;
+	}
+
 	if (buf[0] != '\0') {
 		len = nt ? strlen(buf) : len;
 		file_magwarn(ms, "Current entry already has a %s type "
