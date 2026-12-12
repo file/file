@@ -32,7 +32,7 @@
 #include "file.h"
 
 #ifndef	lint
-FILE_RCSID("@(#)$File: apprentice.c,v 1.383 2026/12/03 14:56:06 christos Exp $")
+FILE_RCSID("@(#)$File: apprentice.c,v 1.384 2026/12/12 13:13:30 christos Exp $")
 #endif	/* lint */
 
 #include "magic.h"
@@ -2559,6 +2559,11 @@ parse_extra(struct magic_set *ms, struct magic_entry *me, const char *line,
 	struct magic *m = &me->mp[me->cont_count == 0 ? 0 : me->cont_count - 1];
 	char *buf = CAST(char *, CAST(void *, m)) + off;
 
+	if (len == 0) {
+		file_magwarn(ms, "No room for a %s type `%s'", name, line);
+		return -1;
+	}
+
 	if (buf[0] != '\0') {
 		len = nt ? strlen(buf) : len;
 		file_magwarn(ms, "Current entry already has a %s type "
@@ -2573,13 +2578,14 @@ parse_extra(struct magic_set *ms, struct magic_entry *me, const char *line,
 	}
 
 	EATAB;
+	/* leave room for the terminating NUL */
+	if (nt)
+		len--;
 	for (i = 0; *l && i < llen && i < len && goodchar(*l, extra);
 	    buf[i++] = *l++)
 		continue;
 
 	if (i == len && *l) {
-		if (nt)
-			buf[len - 1] = '\0';
 		if (ms->flags & MAGIC_CHECK)
 			file_magwarn(ms, "%s type `%s' truncated %"
 			    SIZE_T_FORMAT "u", name, line, i);
@@ -2587,9 +2593,9 @@ parse_extra(struct magic_set *ms, struct magic_entry *me, const char *line,
 		if (!isspace(CAST(unsigned char, *l)) && !goodchar(*l, extra))
 			file_magwarn(ms, "%s type `%s' has bad char '%c'",
 			    name, line, *l);
-		if (nt)
-			buf[i] = '\0';
 	}
+	if (nt)
+		buf[i] = '\0';
 
 	if (i > 0)
 		return 0;
@@ -2621,7 +2627,7 @@ parse_ext(struct magic_set *ms, struct magic_entry *me, const char *line,
 	return parse_extra(ms, me, line, len,
 	    CAST(off_t, offsetof(struct magic, ext)),
 	    sizeof(me->mp[me->cont_count - 1].ext), "EXTENSION", ",!+-/@?_$&~.",
-	    0);
+	    1);
 	    /* & for b&w */
 	    /* ~ for journal~ */
 }
