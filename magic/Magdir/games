@@ -1,6 +1,6 @@
 
 #------------------------------------------------------------------------------
-# $File: games,v 1.42 2026/12/13 17:52:50 christos Exp $
+# $File: games,v 1.43 2026/12/13 17:55:25 christos Exp $
 # games:  file(1) for games
 
 # Fabio Bonelli <fabiobonelli@libero.it>
@@ -156,8 +156,10 @@
 # doom - submitted by Jon Dowland
 
 0	string	=IWAD		doom main IWAD data
+!:mime	application/x-doom-wad
 >4	lelong	x		containing %d lumps
 0	string	=PWAD		doom patch PWAD data
+!:mime	application/x-doom-wad
 >4	lelong	x		containing %d lumps
 
 # Build engine group files (Duke Nukem, Shadow Warrior, ...)
