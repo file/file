@@ -314,46 +314,61 @@ cdf_file_summary_info(struct magic_set *ms, const cdf_header_t *h,
 		const char *str;
 
 		if (file_printf(ms, "Composite Document File V2 Document")
-		    == -1)
-			return -1;
+		    == -1) {
+			m = -1;
+			goto out;
+		}
 
 		if (file_printf(ms, ", %s Endian",
-		    si.si_byte_order == 0xfffe ?  "Little" : "Big") == -1)
-			return -2;
+		    si.si_byte_order == 0xfffe ?  "Little" : "Big") == -1) {
+			m = -2;
+			goto out;
+		}
 		switch (si.si_os) {
 		case 2:
 			if (file_printf(ms, ", Os: Windows, Version %d.%d",
 			    si.si_os_version & 0xff,
-			    CAST(uint32_t, si.si_os_version) >> 8) == -1)
-				return -2;
+			    CAST(uint32_t, si.si_os_version) >> 8) == -1) {
+				m = -2;
+				goto out;
+			}
 			break;
 		case 1:
 			if (file_printf(ms, ", Os: MacOS, Version %d.%d",
 			    CAST(uint32_t, si.si_os_version) >> 8,
-			    si.si_os_version & 0xff) == -1)
-				return -2;
+			    si.si_os_version & 0xff) == -1) {
+				m = -2;
+				goto out;
+			}
 			break;
 		default:
 			if (file_printf(ms, ", Os %d, Version: %d.%d", si.si_os,
 			    si.si_os_version & 0xff,
-			    CAST(uint32_t, si.si_os_version) >> 8) == -1)
-				return -2;
+			    CAST(uint32_t, si.si_os_version) >> 8) == -1) {
+				m = -2;
+				goto out;
+			}
 			break;
 		}
 		if (root_storage) {
 			str = cdf_clsid_to_mime(root_storage->d_storage_uuid,
 			    clsid2desc);
 			if (str) {
-				if (file_printf(ms, ", %s", str) == -1)
-					return -2;
+				if (file_printf(ms, ", %s", str) == -1) {
+					m = -2;
+					goto out;
+				}
 			}
 		}
 	}
 
 	m = cdf_file_property_info(ms, info, count, root_storage);
+	if (m == -1)
+		m = -2;
+out:
 	free(info);
 
-	return m == -1 ? -2 : m;
+	return m;
 }
 
 #ifdef notdef
