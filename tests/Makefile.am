@@ -3,6 +3,10 @@ test_LDADD = $(top_builddir)/src/libmagic.la
 test_CPPFLAGS = -I$(top_builddir)/src
 
 EXTRA_DIST = \
+affinity-designer.result \
+affinity-designer.testfile \
+affinity-file.result \
+affinity-file.testfile \
 casio-g1a.result \
 casio-g1a.testfile \
 android-vdex-1.result \

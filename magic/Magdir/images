@@ -1,6 +1,6 @@
 
 #------------------------------------------------------------------------------
-# $File: images,v 1.276 2026/06/02 17:44:28 christos Exp $
+# $File: images,v 1.277 2026/12/14 16:15:28 christos Exp $
 # images:  file(1) magic for image formats (see also "iff", and "c-lang" for
 # XPM bitmaps)
 #
@@ -4717,3 +4717,16 @@
 0	string	ST-
 >&0	regex	[0-9]+\040Image	SBIG CCDOPS camera image
 !:mime image/x-sbig
+
+
+# Affinity file formats
+#
+# From: Artem Novak <artem122novak@gmail.com>
+# Based on sample files from Affinity version 0.15.0.
+# Affinity Designer document
+0	string	\x00\xffKA\x09
+>8	string	nsrP#Inf	Affinity Designer document
+
+# Affinity file
+0	string	\x00\xffKA\x0c
+>8	string	nsrP#Inf	Affinity file
