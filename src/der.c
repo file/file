@@ -158,15 +158,25 @@ gettag(const uint8_t *c, size_t *p, size_t l)
 	if (tag != 0x1f)
 		return tag;
 
-	if (*p >= l)
-		return DER_BAD;
+	/*
+	 * High tag number form: 0x1f is only the marker, the number itself
+	 * is the base-128 value of the octets that follow and ends with the
+	 * first one that has bit 8 clear, so that octet belongs to the
+	 * identifier too and has to be consumed here.
+	 */
+	tag = 0;
+	for (;;) {
+		uint8_t o;
 
-	while (c[*p] >= 0x80) {
-		tag = tag * 128 + c[(*p)++] - 0x80;
 		if (*p >= l)
 			return DER_BAD;
+		o = c[(*p)++];
+		if (tag >= DER_BAD / 128)
+			return DER_BAD;
+		tag = tag * 128 + (o & 0x7f);
+		if ((o & 0x80) == 0)
+			return tag;
 	}
-	return tag;
 }
 
 /*
