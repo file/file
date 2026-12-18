@@ -26,13 +26,14 @@
 
 /*
  * Parse CSV object serialization format (RFC-4180, RFC-7111)
+ * Besides commas, tabs and semicolons are accepted as separators too.
  */
 
 #ifndef TEST
 #include "file.h"
 
 #ifndef lint
-FILE_RCSID("@(#)$File: is_csv.c,v 1.16 2026/06/02 17:50:54 christos Exp $")
+FILE_RCSID("@(#)$File: is_csv.c,v 1.17 2026/12/18 15:54:14 christos Exp $")
 #endif
 
 #include <string.h>
@@ -62,7 +63,30 @@ FILE_RCSID("@(#)$File: is_csv.c,v 1.16 2026/06/02 17:50:54 christos Exp $")
 #define CSV_LINES 10
 #endif
 
-static int csv_parse(const unsigned char *, const unsigned char *);
+static int csv_parse(const unsigned char *, const unsigned char *,
+    unsigned char);
+
+static struct {
+	unsigned char c;
+	const char *type;
+	const char *mime_type;
+} sv[] = {
+	{
+		',',
+		"CSV",
+		"text/csv",
+	},
+	{
+		'\t',
+		"tab separated values",
+		"text/tab-separated-values",
+	},
+	{
+		';',
+		"semicolon separated values",
+		"text/semicolon-separated-values",
+	},
+};
 
 static const unsigned char *
 eatquote(const unsigned char *uc, const unsigned char *ue)
@@ -90,20 +114,18 @@ eatquote(const unsigned char *uc, const unsigned char *ue)
 }
 
 static int
-csv_parse(const unsigned char *uc, const unsigned char *ue)
+csv_parse(const unsigned char *uc, const unsigned char *ue, unsigned char sep)
 {
 	size_t nf = 0, tf = 0, nl = 0;
 
 	while (uc < ue) {
-		switch (*uc++) {
-		case '"':
+		unsigned char c = *uc++;
+		if (c == '"') {
 			// Eat until the matching quote
 			uc = eatquote(uc, ue);
-			break;
-		case ',':
+		} else if (c == sep) {
 			nf++;
-			break;
-		case '\n':
+		} else if (c == '\n') {
 			DPRINTF("nl=%zu nf=%zu tf=%zu\n", nl, nf, tf);
 			nl++;
 #if CSV_LINES
@@ -112,7 +134,7 @@ csv_parse(const unsigned char *uc, const unsigned char *ue)
 #endif
 			if (tf == 0) {
 				// First time and no fields, give up
-				if (nf == 0) 
+				if (nf == 0)
 					return 0;
 				// First time, set the number of fields
 				tf = nf;
@@ -121,9 +143,6 @@ csv_parse(const unsigned char *uc, const unsigned char *ue)
 				return 0;
 			}
 			nf = 0;
-			break;
-		default:
-			break;
 		}
 	}
 	DPRINTF("tf=%zu>1 nl=%zu>=2\n", tf, nl);
@@ -138,6 +157,9 @@ file_is_csv(struct magic_set *ms, const struct buffer *b, int looks_text,
 	const unsigned char *uc = CAST(const unsigned char *, b->fbuf);
 	const unsigned char *ue = uc + b->flen;
 	int mime = ms->flags & MAGIC_MIME;
+	const char *type;
+	const char *mime_type;
+	size_t i;
 
 	if (!looks_text)
 		return 0;
@@ -145,19 +167,26 @@ file_is_csv(struct magic_set *ms, const struct buffer *b, int looks_text,
 	if ((ms->flags & (MAGIC_APPLE|MAGIC_EXTENSION)) != 0)
 		return 0;
 
-	if (!csv_parse(uc, ue))
+	for (i = 0; i < __arraycount(sv); i++)
+		if (csv_parse(uc, ue, sv[i].c))
+			break;
+
+	if (i == __arraycount(sv))
 		return 0;
+
+	type = sv[i].type;
+	mime_type = sv[i].mime_type;
 
 	if (mime == MAGIC_MIME_ENCODING)
 		return 1;
 
 	if (mime) {
-		if (file_printf(ms, "text/csv") == -1)
+		if (file_printf(ms, "%s", mime_type) == -1)
 			return -1;
 		return 1;
 	}
 
-	if (file_printf(ms, "CSV %s%stext", code ? code : "",
+	if (file_printf(ms, "%s %s%stext", type, code ? code : "",
 	    code ? " " : "") == -1)
 		return -1;
 
@@ -194,7 +223,10 @@ main(int argc, char *argv[])
 	if (read(fd, p, st.st_size) != st.st_size)
 		err(EXIT_FAILURE, "Can't read %jd bytes",
 		    (intmax_t)st.st_size);
-	printf("is csv %d\n", csv_parse(p, p + st.st_size));
+
+	for (size_t i = 0; i < __arraycount(sv); i++)
+		printf("is %s %d\n", sv[i].type,
+		    csv_parse(p, p + st.st_size, sv[i].c));
 	return 0;
 }
 #endif
