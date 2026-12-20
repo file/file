@@ -21,7 +21,7 @@
  * OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF
  * SUCH DAMAGE.
  */
-/* Landlock sandbox: read anywhere, write only in $TMPDIR. */
+/* Landlock sandbox: read anywhere, no writes. */
 #include "file.h"
 
 #if HAVE_LINUX_LANDLOCK_H
@@ -29,9 +29,7 @@
 #include <linux/landlock.h>
 #include <sys/prctl.h>
 #include <sys/syscall.h>
-#include <sys/stat.h>
 #include <fcntl.h>
-#include <stdlib.h>
 #include <string.h>
 #include <errno.h>
 #include <unistd.h>
@@ -66,7 +64,7 @@ landlock_restrict_self(int ruleset_fd, uint32_t flags)
 }
 #endif
 
-/* A missing path (e.g. unset $TMPDIR) is not fatal, just skipped. */
+/* A missing path is not fatal, just skipped. */
 static int
 landlock_allow_path(int ruleset_fd, const char *path, uint64_t allowed)
 {
@@ -86,20 +84,14 @@ int
 enable_landlock(int flags, int action)
 {
 	struct landlock_ruleset_attr attr;
-	struct stat sb;
-	int ruleset_fd, abi, needs_write;
-	const char *tmpdir;
+	uint64_t fs_access;
+	int ruleset_fd, abi;
 
-	(void)flags;
-
-	/* Magic build modes write outside /tmp; just skip Landlock
+	/* Magic build modes write files; just skip Landlock
 	   for those. seccomp still applies. */
 	if (action == FILE_COMPILE || action == FILE_CHECK ||
 	    action == FILE_LIST)
 		return 0;
-
-	/* Pipe input gets copied to a tempfile in /tmp. */
-	needs_write = fstat(STDIN_FILENO, &sb) == 0 && S_ISFIFO(sb.st_mode);
 
 	abi = CAST(int, syscall(__NR_landlock_create_ruleset, NULL, 0,
 	    LANDLOCK_CREATE_RULESET_VERSION));
@@ -108,9 +100,7 @@ enable_landlock(int flags, int action)
 
 	(void)memset(&attr, 0, sizeof(attr));
 	attr.handled_access_fs =
-#if 0
 	    LANDLOCK_ACCESS_FS_EXECUTE |
-#endif
 	    LANDLOCK_ACCESS_FS_WRITE_FILE |
 	    LANDLOCK_ACCESS_FS_READ_FILE |
 	    LANDLOCK_ACCESS_FS_READ_DIR |
@@ -138,32 +128,35 @@ enable_landlock(int flags, int action)
 		    LANDLOCK_ACCESS_NET_CONNECT_TCP;
 	}
 #endif
+#ifdef LANDLOCK_ACCESS_FS_IOCTL_DEV
+	if (abi >= 5)
+		attr.handled_access_fs |= LANDLOCK_ACCESS_FS_IOCTL_DEV;
+#endif
+#ifdef LANDLOCK_SCOPE_SIGNAL
+	if (abi >= 6)
+		attr.scoped = LANDLOCK_SCOPE_ABSTRACT_UNIX_SOCKET |
+		    LANDLOCK_SCOPE_SIGNAL;
+#endif
+#ifdef LANDLOCK_ACCESS_FS_RESOLVE_UNIX
+	if (abi >= 9)
+		attr.handled_access_fs |= LANDLOCK_ACCESS_FS_RESOLVE_UNIX;
+#endif
+#ifdef LANDLOCK_ACCESS_NET_BIND_UDP
+	if (abi >= 10)
+		attr.handled_access_net |= LANDLOCK_ACCESS_NET_BIND_UDP |
+		    LANDLOCK_ACCESS_NET_CONNECT_SEND_UDP;
+#endif
 
 	ruleset_fd = landlock_create_ruleset(&attr, sizeof(attr), 0);
 	if (ruleset_fd == -1)
 		return -1;
 
-	if (landlock_allow_path(ruleset_fd, "/",
-	    LANDLOCK_ACCESS_FS_READ_FILE | LANDLOCK_ACCESS_FS_READ_DIR) == -1)
+	fs_access = LANDLOCK_ACCESS_FS_READ_FILE | LANDLOCK_ACCESS_FS_READ_DIR;
+	/* Exec is needed only to run decompressor programs */
+	if (!(flags & MAGIC_NO_COMPRESS_FORK))
+		fs_access |= LANDLOCK_ACCESS_FS_EXECUTE;
+	if (landlock_allow_path(ruleset_fd, "/", fs_access) == -1)
 		goto fail;
-
-	if (needs_write) {
-		uint64_t tmp_access =
-		    LANDLOCK_ACCESS_FS_READ_FILE |
-		    LANDLOCK_ACCESS_FS_READ_DIR |
-		    LANDLOCK_ACCESS_FS_WRITE_FILE |
-		    LANDLOCK_ACCESS_FS_MAKE_REG |
-		    LANDLOCK_ACCESS_FS_REMOVE_FILE;
-#ifdef LANDLOCK_ACCESS_FS_TRUNCATE
-		if (abi >= 3)
-			tmp_access |= LANDLOCK_ACCESS_FS_TRUNCATE;
-#endif
-		tmpdir = getenv("TMPDIR");
-		if (tmpdir == NULL || *tmpdir == '\0')
-			tmpdir = "/tmp";
-		if (landlock_allow_path(ruleset_fd, tmpdir, tmp_access) == -1)
-			goto fail;
-	}
 
 	if (prctl(PR_SET_NO_NEW_PRIVS, 1, 0, 0, 0) == -1)
 		goto fail;

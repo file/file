@@ -76,6 +76,9 @@ typedef void (*sig_t)(int);
 #if defined(HAVE_SYS_TIME_H)
 #include <sys/time.h>
 #endif
+#ifdef HAVE_MEMFD_CREATE
+#include <sys/mman.h>
+#endif
 
 #if defined(HAVE_ZLIB_H) && defined(ZLIBSUPPORT)
 #define BUILTIN_DECOMPRESS
@@ -518,6 +521,15 @@ file_pipe2file(struct magic_set *ms, int fd, const void *startbuf,
 	ssize_t r;
 	int tfd;
 
+#ifdef HAVE_MEMFD_CREATE
+	/* Copy to an in-memory file instead of a temporary file */
+#ifdef MFD_NOEXEC_SEAL
+	tfd = memfd_create("file", MFD_CLOEXEC | MFD_NOEXEC_SEAL);
+	/* MFD_NOEXEC_SEAL needs Linux 6.3 */
+	if (tfd == -1 && errno == EINVAL)
+#endif
+		tfd = memfd_create("file", MFD_CLOEXEC);
+#else
 #ifdef WIN32
 	const char *t;
 	buf[0] = '\0';
@@ -552,6 +564,7 @@ file_pipe2file(struct magic_set *ms, int fd, const void *startbuf,
 		errno = te;
 	}
 #endif
+#endif /* HAVE_MEMFD_CREATE */
 	if (tfd == -1) {
 		file_error(ms, errno,
 		    "cannot create temporary file for pipe copy");
