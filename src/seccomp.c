@@ -202,6 +202,12 @@ enable_sandbox(int flags, int action)
 	ALLOW_RULE(rt_sigaction);
 	ALLOW_RULE(rt_sigprocmask);
 	ALLOW_RULE(rt_sigreturn);
+#ifdef __NR_poll
+	ALLOW_RULE(poll);
+#endif
+#ifdef __NR_ppoll
+	ALLOW_RULE(ppoll);	/* poll() where there is no poll syscall */
+#endif
 	ALLOW_RULE(select);
 	ALLOW_RULE(stat);
 	ALLOW_RULE(statx);
