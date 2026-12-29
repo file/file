@@ -1,6 +1,6 @@
 
 #------------------------------------------------------------------------------
-# $File: msdos,v 1.218 2026/08/28 15:48:22 christos Exp $
+# $File: msdos,v 1.219 2026/12/29 16:24:45 christos Exp $
 # msdos:  file(1) magic for MS-DOS files
 #
 
@@ -726,8 +726,15 @@
 !:ext	dll/drv/3gr/cpl/vbx
 >>>>>(0x3c.l+0x2c)	lelong		0	(DLL)
 !:ext	dll/drv/3gr/cpl/vbx
->>>(0x3c.l+0x0c)	leshort&0x8000	0 (EXE)
-!:ext	exe/scr
+>>>(0x3c.l+0x0c)	leshort&0x8000	0
+# Check description of the module, first word specifies type of the EXE application
+>>>>(0x3c.l+0x2c)	lelong		!0
+>>>>>(&-4.l+1)		string/C	SCRNSAVE	(EXE, screensaver)
+!:ext	scr
+>>>>>(&-4.l+1)		default		x	(EXE)
+!:ext	exe
+>>>>(0x3c.l+0x2c)	lelong		0	(EXE)
+!:ext	exe
 >>>>(0x3c.l+0x0d)	ubyte&0x07	=1 (full screen)
 >>>>(0x3c.l+0x0d)	ubyte&0x07	=2 (console)
 >>>>(0x3c.l+0x0d)	ubyte&0x07	=3 (GUI)
