@@ -553,7 +553,7 @@ file_pipe2file(struct magic_set *ms, int fd, const void *startbuf,
 		(void)strlcat(buf, "/", sizeof(buf));
 	(void)strlcat(buf, "file.XXXXXX", sizeof(buf));
 #else
-	(void)strlcpy(buf, "/tmp/file.XXXXXX", sizeof(buf));
+	(void)strlcpy(buf, FILE_TMPDIR "/file.XXXXXX", sizeof(buf));
 #endif
 #ifndef HAVE_MKSTEMP
 	{

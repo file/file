@@ -21,7 +21,7 @@
  * OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF
  * SUCH DAMAGE.
  */
-/* Landlock sandbox: read anywhere, write only in $TMPDIR. */
+/* Landlock sandbox: read anywhere, write only in the temporary directory. */
 #include "file.h"
 
 #if HAVE_LINUX_LANDLOCK_H
@@ -66,7 +66,7 @@ landlock_restrict_self(int ruleset_fd, uint32_t flags)
 }
 #endif
 
-/* A missing path (e.g. unset $TMPDIR) is not fatal, just skipped. */
+/* A missing path (e.g. no /tmp in the image) is not fatal, just skipped. */
 static int
 landlock_allow_path(int ruleset_fd, const char *path, uint64_t allowed)
 {
@@ -88,7 +88,6 @@ enable_landlock(int flags, int action)
 	struct landlock_ruleset_attr attr;
 	struct stat sb;
 	int ruleset_fd, abi, needs_write;
-	const char *tmpdir;
 
 	(void)flags;
 
@@ -158,10 +157,14 @@ enable_landlock(int flags, int action)
 		if (abi >= 3)
 			tmp_access |= LANDLOCK_ACCESS_FS_TRUNCATE;
 #endif
-		tmpdir = getenv("TMPDIR");
-		if (tmpdir == NULL || *tmpdir == '\0')
-			tmpdir = "/tmp";
-		if (landlock_allow_path(ruleset_fd, tmpdir, tmp_access) == -1)
+		/*
+		 * Has to be the directory file_pipe2file() actually uses.
+		 * Taking it from $TMPDIR instead both misses that directory
+		 * and lets the environment pick where the sandboxed process
+		 * may write.
+		 */
+		if (landlock_allow_path(ruleset_fd, FILE_TMPDIR,
+		    tmp_access) == -1)
 			goto fail;
 	}
 

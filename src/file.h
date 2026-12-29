@@ -113,6 +113,15 @@
 #define PATHSEP	':'
 #endif
 
+/*
+ * Where file_pipe2file() copies a pipe to so that we can seek on it.
+ * The Landlock sandbox grants its only write exception here, so the
+ * two have to agree on the directory.
+ */
+#ifndef FILE_TMPDIR
+#define FILE_TMPDIR "/tmp"
+#endif
+
 #define file_private static
 
 #if HAVE_VISIBILITY
