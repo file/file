@@ -27,7 +27,7 @@
 #include "file.h"
 
 #ifndef	lint
-FILE_RCSID("@(#)$File: seccomp.c,v 1.41 2026/11/24 18:30:14 christos Exp $")
+FILE_RCSID("@(#)$File: seccomp.c,v 1.42 2026/12/29 16:16:17 christos Exp $")
 #endif	/* lint */
 
 #if HAVE_LIBSECCOMP
@@ -66,8 +66,8 @@ FILE_RCSID("@(#)$File: seccomp.c,v 1.41 2026/11/24 18:30:14 christos Exp $")
 #define ALLOW_IOCTL_RULE(param) \
     do \
 	if (seccomp_rule_add(ctx, SCMP_ACT_ALLOW, SCMP_SYS(ioctl), 1, \
-	    SCMP_CMP(1, SCMP_CMP_EQ, (scmp_datum_t)param, \
-		     (scmp_datum_t)0)) != 0) \
+	    SCMP_CMP(1, SCMP_CMP_MASKED_EQ, (scmp_datum_t)0xffffffffULL, \
+		     (scmp_datum_t)(uint32_t)(param))) != 0) \
 		goto out; \
     while (/*CONSTCOND*/0)
 
