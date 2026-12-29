@@ -32,7 +32,7 @@
 #include "file.h"
 
 #ifndef	lint
-FILE_RCSID("@(#)$File: softmagic.c,v 1.374 2026/11/24 18:32:57 christos Exp $")
+FILE_RCSID("@(#)$File: softmagic.c,v 1.375 2026/12/29 17:04:44 christos Exp $")
 #endif	/* lint */
 
 #include "magic.h"
@@ -2334,7 +2334,7 @@ magiccheck(struct magic_set *ms, struct magic *m, file_regex_t **m_cache)
 #ifdef HAVE_MEMMEM
 		if (slen > 0 && m->str_flags == 0) {
 			const char *found;
-			idx = m->str_range + slen;
+			idx = m->str_range + slen - 1;
 			if (m->str_range == 0 || ms->search.s_len < idx)
 				idx = ms->search.s_len;
 			found = CAST(const char *, memmem(ms->search.s, idx,

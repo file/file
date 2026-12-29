@@ -27,7 +27,7 @@
 #include "file.h"
 
 #ifndef	lint
-FILE_RCSID("@(#)$File: seccomp.c,v 1.42 2026/12/29 16:16:17 christos Exp $")
+FILE_RCSID("@(#)$File: seccomp.c,v 1.43 2026/12/29 17:04:44 christos Exp $")
 #endif	/* lint */
 
 #if HAVE_LIBSECCOMP
@@ -202,6 +202,12 @@ enable_sandbox(int flags, int action)
 	ALLOW_RULE(rt_sigaction);
 	ALLOW_RULE(rt_sigprocmask);
 	ALLOW_RULE(rt_sigreturn);
+#ifdef __NR_poll
+	ALLOW_RULE(poll);
+#endif
+#ifdef __NR_ppoll
+	ALLOW_RULE(ppoll);	/* poll() where there is no poll syscall */
+#endif
 	ALLOW_RULE(select);
 	ALLOW_RULE(stat);
 	ALLOW_RULE(statx);

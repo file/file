@@ -47,7 +47,7 @@ extern pid_t fork(void);
 #endif
 
 #ifndef lint
-FILE_RCSID("@(#)$File: compress.c,v 1.174 2026/12/11 23:46:09 christos Exp $")
+FILE_RCSID("@(#)$File: compress.c,v 1.175 2026/12/29 17:04:44 christos Exp $")
 #endif
 
 #include "magic.h"
@@ -75,6 +75,9 @@ typedef void (*sig_t)(int);
 #endif
 #if defined(HAVE_SYS_TIME_H)
 #include <sys/time.h>
+#endif
+#ifdef HAVE_POLL_H
+#include <poll.h>
 #endif
 
 #if defined(HAVE_ZLIB_H) && defined(ZLIBSUPPORT)
@@ -459,21 +462,40 @@ sread(int fd, void *buf, size_t n, int canbepipe __attribute__((__unused__)))
 
 #if defined(FIONREAD) && defined(HAVE_IOCTL) && !defined(__MINGW32__)
 	if (canbepipe && (ioctl(fd, FIONREAD, &t) == -1 || t == 0)) {
-#if defined(FD_ZERO) && defined(HAVE_SELECT)
+#if (defined(HAVE_POLL) && defined(HAVE_POLL_H)) || \
+    (defined(FD_ZERO) && defined(HAVE_SELECT))
+#define TOUT 100
 		ssize_t cnt;
 		for (cnt = 0;; cnt++) {
-			fd_set check;
-			struct timeval tout = {0, 100 * 1000};
 			int selrv;
+#if defined(HAVE_POLL) && defined(HAVE_POLL_H)
+			struct pollfd pfd;
 
+			pfd.fd = fd;
+			pfd.events = POLLIN;
+			pfd.revents = 0;
+#else
+			fd_set check;
+			struct timeval tout = {0, TOUT * 1000};
+
+#ifdef FD_SETSIZE
+			/* FD_SET() would write past the end of check */
+			if (fd >= FD_SETSIZE)
+				break;
+#endif
 			FD_ZERO(&check);
 			FD_SET(fd, &check);
+#endif
 
 			/*
 			 * Avoid soft deadlock: do not read if there
 			 * is nothing to read from sockets and pipes.
 			 */
+#if defined(HAVE_POLL) && defined(HAVE_POLL_H)
+			selrv = poll(&pfd, 1, TOUT);
+#else
 			selrv = select(fd + 1, &check, NULL, NULL, &tout);
+#endif
 			if (selrv == -1) {
 				if (errno == EINTR || errno == EAGAIN)
 					continue;

@@ -255,6 +255,7 @@ dnl Checks for headers
 AC_HEADER_MAJOR
 AC_HEADER_SYS_WAIT
 AC_CHECK_HEADERS(stdint.h fcntl.h inttypes.h unistd.h byteswap.h)
+AC_CHECK_HEADERS(poll.h)
 AC_CHECK_HEADERS(spawn.h utime.h wchar.h wctype.h limits.h)
 AC_CHECK_HEADERS(getopt.h err.h xlocale.h)
 AC_CHECK_HEADERS(sys/bswap.h sys/mman.h sys/stat.h sys/types.h sys/utime.h sys/time.h sys/sysmacros.h sys/ioctl.h)
@@ -350,6 +351,7 @@ AC_CHECK_HEADERS([dirent.h])
 AC_CHECK_HEADERS([regex.h])
 
 dnl Checks for functions
+AC_CHECK_FUNCS(poll)
 AC_CHECK_FUNCS(strndup mkstemp mkostemp futimens utimes utime wcwidth strtof newlocale uselocale freelocale memmem pipe pipe2 posix_spawnp qsort_r select sigaction pathconf fork ioctl readlink tzset)
 
 dnl MorphOS links fork() but does not prototype it, so the presence of the
