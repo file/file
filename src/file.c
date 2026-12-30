@@ -204,6 +204,7 @@ main(int argc, char *argv[])
 #endif
 #ifdef HAVE_LIBSECCOMP
 	const char *preload;
+	int use_seccomp;
 #endif
 	struct magic_set *magic = NULL;
 	int longindex;
@@ -370,26 +371,27 @@ main(int argc, char *argv[])
 	if (e)
 		return e;
 
+#ifdef HAVE_LIBSECCOMP
+	/*
+	 * A preloaded library (fakeroot, the Gentoo sandbox) makes syscalls
+	 * of its own that we don't allow, and the filter kills us instead of
+	 * failing the call. Don't install the syscall filter when we see one;
+	 * the Landlock sandbox below, if any, still applies.
+	 */
+	preload = getenv("LD_PRELOAD");
+	use_seccomp = sandbox && (preload == NULL || *preload == '\0');
+	if (use_seccomp)
+		flags |= MAGIC_NO_COMPRESS_FORK;
+#endif /* HAVE_LIBSECCOMP */
+
 #ifdef HAVE_LINUX_LANDLOCK_H
 	if (sandbox && enable_landlock(flags, action) == -1)
 		file_err(EXIT_FAILURE, "Landlock initialisation failed");
 #endif /* HAVE_LINUX_LANDLOCK_H */
 
 #ifdef HAVE_LIBSECCOMP
-	/*
-	 * A preloaded library (fakeroot, the Gentoo sandbox) makes syscalls
-	 * of its own that we don't allow, and the filter kills us instead of
-	 * failing the call. Don't install the syscall filter when we see one;
-	 * the Landlock sandbox above, if any, still applies.
-	 */
-	preload = getenv("LD_PRELOAD");
-	if (preload != NULL && *preload != '\0')
-		sandbox = 0;
-
-	if (sandbox && enable_sandbox(flags, action) == -1)
+	if (use_seccomp && enable_sandbox(flags, action) == -1)
 		file_err(EXIT_FAILURE, "SECCOMP initialisation failed");
-	if (sandbox)
-		flags |= MAGIC_NO_COMPRESS_FORK;
 #endif /* HAVE_LIBSECCOMP */
 
 	if (MAGIC_VERSION != magic_version())

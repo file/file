@@ -76,16 +76,11 @@ static scmp_filter_ctx ctx;
 int
 enable_sandbox(int flags, int action)
 {
-	struct stat sb;
 	int needs_write;
 
-	/* Writes are needed when building the magic file (-C, -c, -l)
-	   or when stdin is a pipe and we copy it to a tempfile. */
+	/* Writes are needed when building the magic file (-C, -c, -l). */
 	needs_write = (action == FILE_COMPILE || action == FILE_CHECK ||
 	    action == FILE_LIST);
-	if (!needs_write && fstat(STDIN_FILENO, &sb) == 0 &&
-	    S_ISFIFO(sb.st_mode))
-		needs_write = 1;
 
 	if (prctl(PR_SET_NO_NEW_PRIVS, 1, 0, 0, 0) != 0)
 		return -1;
@@ -154,6 +149,29 @@ enable_sandbox(int flags, int action)
 	ALLOW_RULE(lstat);
  	ALLOW_RULE(lstat64);
 	ALLOW_RULE(madvise);
+#ifdef HAVE_MEMFD_CREATE
+	ALLOW_RULE(memfd_create);	/* used in file_pipe2file() */
+#else
+	{
+		struct stat sb;
+
+		/* Pipe input on stdin is copied to a temporary file in /tmp */
+		if (!needs_write && fstat(STDIN_FILENO, &sb) == 0 &&
+		    (S_ISFIFO(sb.st_mode) || S_ISSOCK(sb.st_mode)))
+			needs_write = 1;
+		if (needs_write) {
+			ALLOW_RULE(umask);	/* used in file_pipe2file() */
+			ALLOW_RULE(unlinkat);	/* used in file_pipe2file() */
+#ifdef __NR_unlink
+			ALLOW_RULE(unlink);
+#endif
+			ALLOW_RULE(clock_gettime);	/* mkstemp() without vDSO */
+#ifdef __NR_clock_gettime64
+			ALLOW_RULE(clock_gettime64);
+#endif
+		}
+	}
+#endif
 	ALLOW_RULE(mmap);
  	ALLOW_RULE(mmap2);
 	ALLOW_RULE(mprotect);
@@ -213,13 +231,6 @@ enable_sandbox(int flags, int action)
 	ALLOW_RULE(statx);
 	ALLOW_RULE(stat64);
 	ALLOW_RULE(sysinfo);
-	if (needs_write) {
-		ALLOW_RULE(umask);	/* used in file_pipe2file() */
-		ALLOW_RULE(unlinkat);	/* used in file_pipe2file() */
-#ifdef __NR_unlink
-		ALLOW_RULE(unlink);
-#endif
-	}
 	if (flags & MAGIC_PRESERVE_ATIME) {
 		/* glibc 2.28+ uses utimes() via utimensat. */
 		ALLOW_RULE(utimensat);
