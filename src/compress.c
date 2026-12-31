@@ -47,7 +47,7 @@ extern pid_t fork(void);
 #endif
 
 #ifndef lint
-FILE_RCSID("@(#)$File: compress.c,v 1.176 2026/12/31 15:16:08 christos Exp $")
+FILE_RCSID("@(#)$File: compress.c,v 1.177 2026/12/31 15:41:57 christos Exp $")
 #endif
 
 #include "magic.h"
@@ -545,29 +545,33 @@ file_pipe2file(struct magic_set *ms, int fd, const void *startbuf,
 
 #ifdef HAVE_MEMFD_CREATE
 	/* Copy to an in-memory file instead of a temporary file */
-#ifdef MFD_NOEXEC_SEAL
+# ifdef MFD_NOEXEC_SEAL
 	tfd = memfd_create("file", MFD_CLOEXEC | MFD_NOEXEC_SEAL);
 	/* MFD_NOEXEC_SEAL needs Linux 6.3 */
 	if (tfd == -1 && errno == EINVAL)
-#endif
+# endif
 		tfd = memfd_create("file", MFD_CLOEXEC);
 #else
-#ifdef WIN32
 	const char *t;
 	buf[0] = '\0';
-	if ((t = getenv("TEMP")) != NULL)
-		(void)strlcpy(buf, t, sizeof(buf));
-	else if ((t = getenv("TMP")) != NULL)
-		(void)strlcpy(buf, t, sizeof(buf));
-	else if ((t = getenv("TMPDIR")) != NULL)
-		(void)strlcpy(buf, t, sizeof(buf));
-	if (buf[0] != '\0')
+# ifdef WIN32
+	t = getenv("TEMP");
+	if (t == NULL || *t == '\0')
+		t = getenv("TMP");
+	if (t == NULL || *t == '\0')
+
+# endif
+	t = getenv("TMPDIR");
+# ifndef WIN32
+	if (t == NULL || *t == '\0')
+		t = "/tmp";
+# endif
+	if (t) {
+		(void)strlcat(buf, t, sizeof(buf));
 		(void)strlcat(buf, "/", sizeof(buf));
+	}
 	(void)strlcat(buf, "file.XXXXXX", sizeof(buf));
-#else
-	(void)strlcpy(buf, "/tmp/file.XXXXXX", sizeof(buf));
-#endif
-#ifndef HAVE_MKSTEMP
+# ifndef HAVE_MKSTEMP
 	{
 		char *ptr = mktemp(buf);
 		tfd = open(ptr, O_RDWR|O_TRUNC|O_EXCL|O_CREAT, 0600);
@@ -575,7 +579,7 @@ file_pipe2file(struct magic_set *ms, int fd, const void *startbuf,
 		(void)unlink(ptr);
 		errno = r;
 	}
-#else
+# else
 	{
 		int te;
 		mode_t ou = umask(0177);
@@ -585,7 +589,7 @@ file_pipe2file(struct magic_set *ms, int fd, const void *startbuf,
 		(void)unlink(buf);
 		errno = te;
 	}
-#endif
+# endif
 #endif /* HAVE_MEMFD_CREATE */
 	if (tfd == -1) {
 		file_error(ms, errno,
