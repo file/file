@@ -133,6 +133,8 @@ file_private struct magic_map *apprentice_buf(struct magic_set *, struct magic *
     size_t);
 file_private struct magic_map *apprentice_map(struct magic_set *, const char *);
 file_private int check_buffer(struct magic_set *, struct magic_map *, const char *);
+file_private int check_strings(struct magic_set *, const struct magic *,
+    uint32_t, const char *);
 file_private void apprentice_unmap(struct magic_map *);
 file_private int apprentice_compile(struct magic_set *, struct magic_map *,
     const char *);
@@ -3477,9 +3479,43 @@ check_buffer(struct magic_set *ms, struct magic_map *map, const char *dbname)
 		    dbname, entries, nentries + 1);
 		return -1;
 	}
+	for (i = 0; i < MAGIC_SETS; i++)
+		if (check_strings(ms, map->magic[i], map->nmagic[i], dbname)
+		    == -1)
+			return -1;
 	if (needsbyteswap)
 		for (i = 0; i < MAGIC_SETS; i++)
 			byteswap(map->magic[i], map->nmagic[i]);
+	return 0;
+}
+
+/*
+ * The string fields of a compiled entry go straight to strlen(3), strstr(3),
+ * regcomp(3) and "%s", so each needs its terminating NUL inside the field.
+ * parse() and parse_extra() always leave one there, but nothing looks for it
+ * when a compiled file is read back, and the last entry in the file has
+ * nothing after it to stop on. apple is left out on purpose: it is the one
+ * field parse_apple() fills without a terminator, and it is only ever printed
+ * with a %.8s precision.
+ */
+file_private int
+check_strings(struct magic_set *ms, const struct magic *magic, uint32_t nmagic,
+    const char *dbname)
+{
+	uint32_t i;
+
+	for (i = 0; i < nmagic; i++) {
+		const struct magic *m = &magic[i];
+
+		if (m->value.s[sizeof(m->value.s) - 1] != '\0' ||
+		    m->desc[sizeof(m->desc) - 1] != '\0' ||
+		    m->mimetype[sizeof(m->mimetype) - 1] != '\0' ||
+		    m->ext[sizeof(m->ext) - 1] != '\0') {
+			file_error(ms, 0, "Unterminated string in entry %u of "
+			    "`%s'", i, dbname);
+			return -1;
+		}
+	}
 	return 0;
 }
 
