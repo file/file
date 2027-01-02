@@ -1871,7 +1871,7 @@ check_cond(struct magic_set *ms, int cond, uint32_t cont_level)
 	case COND_IF:
 		if (last_cond != COND_NONE && last_cond != COND_ELIF) {
 			if (ms->flags & MAGIC_CHECK)
-				file_magwarn(ms, "syntax error: `if'");
+				file_magwarn(ms, "syntax error: 'if'");
 			return -1;
 		}
 		last_cond = COND_IF;
@@ -1880,7 +1880,7 @@ check_cond(struct magic_set *ms, int cond, uint32_t cont_level)
 	case COND_ELIF:
 		if (last_cond != COND_IF && last_cond != COND_ELIF) {
 			if (ms->flags & MAGIC_CHECK)
-				file_magwarn(ms, "syntax error: `elif'");
+				file_magwarn(ms, "syntax error: 'elif'");
 			return -1;
 		}
 		last_cond = COND_ELIF;
@@ -1889,7 +1889,7 @@ check_cond(struct magic_set *ms, int cond, uint32_t cont_level)
 	case COND_ELSE:
 		if (last_cond != COND_IF && last_cond != COND_ELIF) {
 			if (ms->flags & MAGIC_CHECK)
-				file_magwarn(ms, "syntax error: `else'");
+				file_magwarn(ms, "syntax error: 'else'");
 			return -1;
 		}
 		last_cond = COND_NONE;
@@ -2331,7 +2331,7 @@ parse(struct magic_set *ms, struct magic_entry *me, const char *file,
 
 	if (m->type == FILE_NAME && cont_level != 0) {
 		if (ms->flags & MAGIC_CHECK)
-			file_magwarn(ms, "`name%s' entries can only be "
+			file_magwarn(ms, "'name%s' entries can only be "
 			    "declared at top level", l);
 		return -1;
 	}
@@ -2567,7 +2567,7 @@ parse_extra(struct magic_set *ms, struct magic_entry *me, const char *line,
 	if (buf[0] != '\0') {
 		len = nt ? strlen(buf) : len;
 		file_magwarn(ms, "Current entry already has a %s type "
-		    "'%.*s', new type `%s'", name, CAST(int, len), buf, l);
+		    "'%.*s', new type '%s'", name, CAST(int, len), buf, l);
 		return -1;
 	}
 
@@ -2874,7 +2874,7 @@ check_format(struct magic_set *ms, struct magic *m)
 		 * string is not one character long
 		 */
 		file_magwarn(ms, "Printf format is %s for type "
-		    "'%s' in description `%s'", estr,
+		    "'%s' in description '%s'", estr,
 		    file_names[m->type], m->desc);
 		return -1;
 	}
@@ -2883,7 +2883,7 @@ check_format(struct magic_set *ms, struct magic *m)
 		if (*ptr == '%') {
 			file_magwarn(ms,
 			    "Too many format strings (should have at most one) "
-			    "for '%s' with description `%s'",
+			    "for '%s' with description '%s'",
 			    file_names[m->type], m->desc);
 			return -1;
 		}
@@ -3086,7 +3086,7 @@ getstr(struct magic_set *ms, struct magic *m, const char *s, int warn)
 			if (warn) {
 				if (isprint(CAST(unsigned char, c))) {
 					/* Allow escaping of
-					 * ``relations'' */
+					 * "relations" */
 					if (strchr("<>&^=!", c) == NULL
 					    && (m->type != FILE_REGEX ||
 					    strchr("[]().*?^$|{}", c)

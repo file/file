@@ -41,7 +41,7 @@ FILE_RCSID("@(#)$File: fsmagic.c,v 1.91 2026/11/20 14:38:33 christos Exp $")
 #include <unistd.h>
 #endif
 #include <stdlib.h>
-/* Since major is a function on SVR4, we cannot use `ifndef major'.  */
+/* Since major is a function on SVR4, we cannot use 'ifndef major'.  */
 #ifdef MAJOR_IN_MKDEV
 # include <sys/mkdev.h>
 # define HAVE_MAJOR

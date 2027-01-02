@@ -424,7 +424,7 @@ out:
 }
 #endif
 /*
- * `safe' write for sockets and pipes.
+ * 'safe' write for sockets and pipes.
  */
 file_private ssize_t
 swrite(int fd, const void *buf, size_t n)
@@ -449,7 +449,7 @@ swrite(int fd, const void *buf, size_t n)
 
 
 /*
- * `safe' read for sockets and pipes.
+ * 'safe' read for sockets and pipes.
  */
 file_protected ssize_t
 sread(int fd, void *buf, size_t n, int canbepipe __attribute__((__unused__)))
