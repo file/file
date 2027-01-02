@@ -502,12 +502,12 @@ setparam(const char *p)
 		errno = 0;
 		par = strtol(s + 1, &e, 0);
 		if (e == s + 1)
-			file_err(EXIT_FAILURE, "Not a number `%s'", s + 1);
+			file_err(EXIT_FAILURE, "Not a number '%s'", s + 1);
 		if (*e)
-			file_err(EXIT_FAILURE, "Trailing junk in number `%s'",
+			file_err(EXIT_FAILURE, "Trailing junk in number '%s'",
 			    e);
 		if (errno)
-			file_err(EXIT_FAILURE, "Out of range number `%s'",
+			file_err(EXIT_FAILURE, "Out of range number '%s'",
 			    s + 1);
 		mpar = magic_getmaxparam(pm[i].tag);
 		if (par < 0 || par > mpar)
@@ -561,7 +561,7 @@ unwrap(struct magic_set *ms, const char *fn)
 		f = stdin;
 	else {
 		if ((f = fopen(fn, "r")) == NULL) {
-			file_warn("Cannot open `%s'", fn);
+			file_warn("Cannot open '%s'", fn);
 			return 1;
 		}
 	}
@@ -791,7 +791,7 @@ docprint(const char *opts, int def)
 		}
 		break;
 	default:
-		file_errx(EXIT_FAILURE, "Unknown escape `%c' in long options",
+		file_errx(EXIT_FAILURE, "Unknown escape '%c' in long options",
 		   *p);
 		break;
 	}
