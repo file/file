@@ -13,7 +13,7 @@
  *    notice, this list of conditions and the following disclaimer in the
  *    documentation and/or other materials provided with the distribution.
  *
- * THIS SOFTWARE IS PROVIDED BY THE AUTHOR AND CONTRIBUTORS ``AS IS'' AND
+ * THIS SOFTWARE IS PROVIDED BY THE AUTHOR AND CONTRIBUTORS "AS IS" AND
  * ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
  * IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE
  * ARE DISCLAIMED. IN NO EVENT SHALL THE AUTHOR OR CONTRIBUTORS BE LIABLE FOR
@@ -178,8 +178,8 @@ file_fmtcheck(struct magic_set *ms, const char *desc, const char *def,
 	ptr = fmtcheck(desc, def);
 	if (ptr == def)
 		file_magerror(ms,
-		    "%s, %" SIZE_T_FORMAT "u: format `%s' does not match"
-		    " with `%s'", file, line, desc, def);
+		    "%s, %" SIZE_T_FORMAT "u: format '%s' does not match"
+		    " with '%s'", file, line, desc, def);
 	return ptr;
 }
 #else
@@ -2006,7 +2006,7 @@ out:				free(rbuf);
 			flip = !flip;
 		}
 		if (file_magicfind(ms, rbuf, &ml) == -1) {
-			file_error(ms, 0, "cannot find entry `%s'", rbuf);
+			file_error(ms, 0, "cannot find entry '%s'", rbuf);
 			return -1;
 		}
 		if (save_cont(ms, &c) == -1) {
@@ -2252,7 +2252,7 @@ magiccheck(struct magic_set *ms, struct magic *m, file_regex_t **m_cache)
 
 		default:
 			file_magerror(ms, "cannot happen with float: "
-			    "invalid relation `%c'", m->reln);
+			    "invalid relation '%c'", m->reln);
 			return -1;
 		}
 		return matched;
@@ -2285,7 +2285,7 @@ magiccheck(struct magic_set *ms, struct magic *m, file_regex_t **m_cache)
 
 		default:
 			file_magerror(ms, "cannot happen with double: "
-			    "invalid relation `%c'", m->reln);
+			    "invalid relation '%c'", m->reln);
 			return -1;
 		}
 		return matched;
@@ -2548,7 +2548,7 @@ magiccheck(struct magic_set *ms, struct magic *m, file_regex_t **m_cache)
 		break;
 
 	default:
-		file_magerror(ms, "cannot happen: invalid relation `%c'",
+		file_magerror(ms, "cannot happen: invalid relation '%c'",
 		    m->reln);
 		return -1;
 	}

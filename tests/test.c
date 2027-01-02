@@ -12,7 +12,7 @@
  *    notice, this list of conditions and the following disclaimer in the
  *    documentation and/or other materials provided with the distribution.
  *  
- * THIS SOFTWARE IS PROVIDED BY THE AUTHOR AND CONTRIBUTORS ``AS IS'' AND
+ * THIS SOFTWARE IS PROVIDED BY THE AUTHOR AND CONTRIBUTORS "AS IS" AND
  * ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
  * IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE
  * ARE DISCLAIMED. IN NO EVENT SHALL THE AUTHOR OR CONTRIBUTORS BE LIABLE FOR
@@ -139,7 +139,7 @@ usage:
 	}
 	fp = fopen(argv[1], "r");
 	if (fp == NULL) {
-		(void)fprintf(stderr, "%s: ERROR opening `%s': %s",
+		(void)fprintf(stderr, "%s: ERROR opening '%s': %s",
 		    prog, argv[1], strerror(errno));
 		goto bad;
 	}

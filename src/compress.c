@@ -13,7 +13,7 @@
  *    notice, this list of conditions and the following disclaimer in the
  *    documentation and/or other materials provided with the distribution.
  *
- * THIS SOFTWARE IS PROVIDED BY THE AUTHOR AND CONTRIBUTORS ``AS IS'' AND
+ * THIS SOFTWARE IS PROVIDED BY THE AUTHOR AND CONTRIBUTORS "AS IS" AND
  * ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
  * IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE
  * ARE DISCLAIMED. IN NO EVENT SHALL THE AUTHOR OR CONTRIBUTORS BE LIABLE FOR
@@ -424,7 +424,7 @@ out:
 }
 #endif
 /*
- * `safe' write for sockets and pipes.
+ * 'safe' write for sockets and pipes.
  */
 file_private ssize_t
 swrite(int fd, const void *buf, size_t n)
@@ -449,7 +449,7 @@ swrite(int fd, const void *buf, size_t n)
 
 
 /*
- * `safe' read for sockets and pipes.
+ * 'safe' read for sockets and pipes.
  */
 file_protected ssize_t
 sread(int fd, void *buf, size_t n, int canbepipe __attribute__((__unused__)))
@@ -1294,7 +1294,7 @@ uncompressbuf(int fd, size_t bytes_max, size_t method, int nofork,
 	posix_spawn_file_actions_destroy(&fa);
 
 	if (status != 0) {
-		return makeerror(newch, n, "Cannot posix_spawn `%s', %s",
+		return makeerror(newch, n, "Cannot posix_spawn '%s', %s",
 		    compr[method].argv[0], strerror(status));
 	}
 #else
@@ -1316,7 +1316,7 @@ uncompressbuf(int fd, size_t bytes_max, size_t method, int nofork,
 		DPRINTF("Executing %s\n", compr[method].argv[0]);
 
 		(void)execvp(compr[method].argv[0], args);
-		dprintf(STDERR_FILENO, "exec `%s' failed, %s",
+		dprintf(STDERR_FILENO, "exec '%s' failed, %s",
 		    compr[method].argv[0], strerror(errno));
 		_exit(EXIT_FAILURE); /* _exit(), not exit(), because of vfork */
 	}

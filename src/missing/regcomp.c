@@ -27,7 +27,7 @@
  *    may be used to endorse or promote products derived from this software
  *    without specific prior written permission.
  *
- * THIS SOFTWARE IS PROVIDED BY THE REGENTS AND CONTRIBUTORS ``AS IS'' AND
+ * THIS SOFTWARE IS PROVIDED BY THE REGENTS AND CONTRIBUTORS "AS IS" AND
  * ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
  * IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE
  * ARE DISCLAIMED.  IN NO EVENT SHALL THE REGENTS OR CONTRIBUTORS BE LIABLE
@@ -202,7 +202,7 @@ static char nuls[10];		/* place to point scanner in event of error */
 
 /*
  * macros for use with parse structure
- * BEWARE:  these know that the parse structure is named `p' !!!
+ * BEWARE:  these know that the parse structure is named 'p' !!!
  */
 #define	PEEK()	(*p->next)
 #define	PEEK2()	(*(p->next+1))
@@ -2033,7 +2033,7 @@ findmust(struct parse *p, struct re_guts *g)
 
 #ifdef notyet
 	/*
-	 * It's not generally safe to do a ``char'' substring search on
+	 * It's not generally safe to do a "char" substring search on
 	 * multibyte character strings, but it's safe for at least
 	 * UTF-8 (see RFC 3629).
 	 */

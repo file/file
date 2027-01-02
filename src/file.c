@@ -13,7 +13,7 @@
  *    notice, this list of conditions and the following disclaimer in the
  *    documentation and/or other materials provided with the distribution.
  *
- * THIS SOFTWARE IS PROVIDED BY THE AUTHOR AND CONTRIBUTORS ``AS IS'' AND
+ * THIS SOFTWARE IS PROVIDED BY THE AUTHOR AND CONTRIBUTORS "AS IS" AND
  * ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
  * IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE
  * ARE DISCLAIMED. IN NO EVENT SHALL THE AUTHOR OR CONTRIBUTORS BE LIABLE FOR
@@ -502,12 +502,12 @@ setparam(const char *p)
 		errno = 0;
 		par = strtol(s + 1, &e, 0);
 		if (e == s + 1)
-			file_err(EXIT_FAILURE, "Not a number `%s'", s + 1);
+			file_err(EXIT_FAILURE, "Not a number '%s'", s + 1);
 		if (*e)
-			file_err(EXIT_FAILURE, "Trailing junk in number `%s'",
+			file_err(EXIT_FAILURE, "Trailing junk in number '%s'",
 			    e);
 		if (errno)
-			file_err(EXIT_FAILURE, "Out of range number `%s'",
+			file_err(EXIT_FAILURE, "Out of range number '%s'",
 			    s + 1);
 		mpar = magic_getmaxparam(pm[i].tag);
 		if (par < 0 || par > mpar)
@@ -561,7 +561,7 @@ unwrap(struct magic_set *ms, const char *fn)
 		f = stdin;
 	else {
 		if ((f = fopen(fn, "r")) == NULL) {
-			file_warn("Cannot open `%s'", fn);
+			file_warn("Cannot open '%s'", fn);
 			return 1;
 		}
 	}
@@ -791,7 +791,7 @@ docprint(const char *opts, int def)
 		}
 		break;
 	default:
-		file_errx(EXIT_FAILURE, "Unknown escape `%c' in long options",
+		file_errx(EXIT_FAILURE, "Unknown escape '%c' in long options",
 		   *p);
 		break;
 	}

@@ -12,7 +12,7 @@
  *    documentation and/or other materials provided with the distribution.
  *
  * THIS SOFTWARE IS PROVIDED BY THE NETBSD FOUNDATION, INC. AND CONTRIBUTORS
- * ``AS IS'' AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED
+ * "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED
  * TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR
  * PURPOSE ARE DISCLAIMED.  IN NO EVENT SHALL THE FOUNDATION OR CONTRIBUTORS
  * BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR
@@ -906,7 +906,7 @@ cdf_find_stream(const cdf_dir_t *dir, const char *name, int type)
 	if (i <= dir->dir_len)
 		return CAST(int, i);
 
-	DPRINTF(("Cannot find type %d `%s'\n", type, name));
+	DPRINTF(("Cannot find type %d '%s'\n", type, name));
 	errno = ESRCH;
 	return 0;
 }
@@ -1642,7 +1642,7 @@ main(int argc, char *argv[])
 	info.i_len = 0;
 	for (i = 1; i < argc; i++) {
 		if ((info.i_fd = open(argv[1], O_RDONLY)) == -1)
-			err(EXIT_FAILURE, "Cannot open `%s'", argv[1]);
+			err(EXIT_FAILURE, "Cannot open '%s'", argv[1]);
 
 		if (cdf_read_header(&info, &h) == -1)
 			err(EXIT_FAILURE, "Cannot read header");

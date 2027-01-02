@@ -12,7 +12,7 @@
  *    notice, this list of conditions and the following disclaimer in the
  *    documentation and/or other materials provided with the distribution.
  *
- * THIS SOFTWARE IS PROVIDED BY THE AUTHOR AND CONTRIBUTORS ``AS IS'' AND
+ * THIS SOFTWARE IS PROVIDED BY THE AUTHOR AND CONTRIBUTORS "AS IS" AND
  * ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
  * IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE
  * ARE DISCLAIMED. IN NO EVENT SHALL THE AUTHOR OR CONTRIBUTORS BE LIABLE FOR
@@ -124,16 +124,16 @@ main(int argc, char *argv[])
 	if (buf) {
 		int fd = open(argv[0], O_RDONLY);
 		if (fd == -1)
-			err(EXIT_FAILURE, "Cannot open `%s'", argv[0]);
+			err(EXIT_FAILURE, "Cannot open '%s'", argv[0]);
 
 		struct stat st;
 		if (fstat(fd, &st) == -1)
-			err(EXIT_FAILURE, "Cannot stat `%s'", argv[0]);
+			err(EXIT_FAILURE, "Cannot stat '%s'", argv[0]);
 		size_t l = (size_t)st.st_size;
 		void *p = mmap(NULL, l, PROT_READ, MAP_FILE | MAP_PRIVATE, fd,
 		    (off_t)0);
 		if (p == MAP_FAILED)
-			err(EXIT_FAILURE, "Cannot map `%s'", argv[0]);
+			err(EXIT_FAILURE, "Cannot map '%s'", argv[0]);
 		close(fd);
 		r = magic_buffer(m, p, l);
 		munmap(p, l);

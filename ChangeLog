@@ -963,7 +963,7 @@
 	* fix default encoding to binary instead of unknown which broke recently
 	* handle empty and one byte files, less specially so that
 	  --mime-encoding does not break completely.
-		`
+
 2013-11-06  14:40  Christos Zoulas <christos@zoulas.com>
 
 	* fix erroneous non-zero exit code from non-existent file and message
@@ -2033,10 +2033,10 @@
 	  (currently 0xffff), it should not be counted as CR line
 	  terminator.
 	  If a line has length exactly MAXLINELEN, it should not yet be
-	  treated as a ``very long line'', as MAXLINELEN is ``longest sane
-	  line length''.
+	  treated as a "very long line", as MAXLINELEN is "longest sane
+	  line length".
 	  With CRLF, the line length was not computed correctly, and even
-	  lines of length MAXLINELEN - 1 were treated as ``very long''.
+	  lines of length MAXLINELEN - 1 were treated as "very long".
 
 2004-12-07 14:15  Christos Zoulas  <christos@astron.com>
 
