@@ -34,10 +34,42 @@
 #include <errno.h>
 #include <unistd.h>
 
+#ifndef LANDLOCK_ACCESS_FS_REFER
+#define LANDLOCK_ACCESS_FS_REFER		(1ULL << 13)
+#endif
+#ifndef LANDLOCK_ACCESS_FS_TRUNCATE
+#define LANDLOCK_ACCESS_FS_TRUNCATE		(1ULL << 14)
+#endif
+#ifndef LANDLOCK_ACCESS_FS_IOCTL_DEV
+#define LANDLOCK_ACCESS_FS_IOCTL_DEV		(1ULL << 15)
+#endif
+#ifndef LANDLOCK_ACCESS_FS_RESOLVE_UNIX
+#define LANDLOCK_ACCESS_FS_RESOLVE_UNIX		(1ULL << 16)
+#endif
+#ifndef LANDLOCK_ACCESS_NET_BIND_TCP
+#define LANDLOCK_ACCESS_NET_BIND_TCP		(1ULL << 0)
+#define LANDLOCK_ACCESS_NET_CONNECT_TCP		(1ULL << 1)
+#endif
+#ifndef LANDLOCK_ACCESS_NET_BIND_UDP
+#define LANDLOCK_ACCESS_NET_BIND_UDP		(1ULL << 2)
+#define LANDLOCK_ACCESS_NET_CONNECT_SEND_UDP	(1ULL << 3)
+#endif
+#ifndef LANDLOCK_SCOPE_SIGNAL
+#define LANDLOCK_SCOPE_ABSTRACT_UNIX_SOCKET	(1ULL << 0)
+#define LANDLOCK_SCOPE_SIGNAL			(1ULL << 1)
+#endif
+
+/* Same layout as the start of struct landlock_ruleset_attr */
+struct ruleset_attr {
+	uint64_t handled_access_fs;
+	uint64_t handled_access_net;
+	uint64_t scoped;
+};
+
 /* glibc only got Landlock wrappers in 2.40, so call via syscall(2). */
 #ifndef landlock_create_ruleset
 static inline int
-landlock_create_ruleset(const struct landlock_ruleset_attr *attr,
+landlock_create_ruleset(const struct ruleset_attr *attr,
     size_t size, uint32_t flags)
 {
 	return CAST(int, syscall(__NR_landlock_create_ruleset, attr, size,
@@ -83,7 +115,7 @@ landlock_allow_path(int ruleset_fd, const char *path, uint64_t allowed)
 int
 enable_landlock(int flags, int action)
 {
-	struct landlock_ruleset_attr attr;
+	struct ruleset_attr attr;
 	uint64_t fs_access;
 	int ruleset_fd, abi;
 
@@ -113,39 +145,25 @@ enable_landlock(int flags, int action)
 	    LANDLOCK_ACCESS_FS_MAKE_FIFO |
 	    LANDLOCK_ACCESS_FS_MAKE_BLOCK |
 	    LANDLOCK_ACCESS_FS_MAKE_SYM;
-#ifdef LANDLOCK_ACCESS_FS_REFER
 	if (abi >= 2)
 		attr.handled_access_fs |= LANDLOCK_ACCESS_FS_REFER;
-#endif
-#ifdef LANDLOCK_ACCESS_FS_TRUNCATE
 	if (abi >= 3)
 		attr.handled_access_fs |= LANDLOCK_ACCESS_FS_TRUNCATE;
-#endif
-#ifdef LANDLOCK_ACCESS_NET_BIND_TCP
 	if (abi >= 4) {
 		attr.handled_access_net =
 		    LANDLOCK_ACCESS_NET_BIND_TCP |
 		    LANDLOCK_ACCESS_NET_CONNECT_TCP;
 	}
-#endif
-#ifdef LANDLOCK_ACCESS_FS_IOCTL_DEV
 	if (abi >= 5)
 		attr.handled_access_fs |= LANDLOCK_ACCESS_FS_IOCTL_DEV;
-#endif
-#ifdef LANDLOCK_SCOPE_SIGNAL
 	if (abi >= 6)
 		attr.scoped = LANDLOCK_SCOPE_ABSTRACT_UNIX_SOCKET |
 		    LANDLOCK_SCOPE_SIGNAL;
-#endif
-#ifdef LANDLOCK_ACCESS_FS_RESOLVE_UNIX
 	if (abi >= 9)
 		attr.handled_access_fs |= LANDLOCK_ACCESS_FS_RESOLVE_UNIX;
-#endif
-#ifdef LANDLOCK_ACCESS_NET_BIND_UDP
 	if (abi >= 10)
 		attr.handled_access_net |= LANDLOCK_ACCESS_NET_BIND_UDP |
 		    LANDLOCK_ACCESS_NET_CONNECT_SEND_UDP;
-#endif
 
 	ruleset_fd = landlock_create_ruleset(&attr, sizeof(attr), 0);
 	if (ruleset_fd == -1)
@@ -170,10 +188,8 @@ enable_landlock(int flags, int action)
 			    LANDLOCK_ACCESS_FS_WRITE_FILE |
 			    LANDLOCK_ACCESS_FS_MAKE_REG |
 			    LANDLOCK_ACCESS_FS_REMOVE_FILE;
-#ifdef LANDLOCK_ACCESS_FS_TRUNCATE
 			if (abi >= 3)
 				fs_access |= LANDLOCK_ACCESS_FS_TRUNCATE;
-#endif
 			if (landlock_allow_path(ruleset_fd, "/tmp",
 			    fs_access) == -1)
 				goto fail;

@@ -144,6 +144,10 @@ enable_sandbox(int flags, int action)
 	// glibc may call ioctl TCGETS2 on stdout on physical terminal
 	ALLOW_IOCTL_RULE(TCGETS2);
 #endif
+	/* Fail every other ioctl instead of killing the process */
+	if (seccomp_rule_add(ctx, SCMP_ACT_ERRNO(ENOTTY), SCMP_SYS(ioctl), 1,
+	    SCMP_CMP(1, SCMP_CMP_GE, 0, 0)) != 0)
+		goto out;
 	ALLOW_RULE(lseek);
  	ALLOW_RULE(_llseek);
 	ALLOW_RULE(lstat);
